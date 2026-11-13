@@ -74,36 +74,7 @@ def guess_count(previous_guesses, max_guesses=10):
             guesses_used is the number of attempts calculate_rankings scores.
 
     Raises:
-        ValueError: if max_guesses is less than 1.
+        ValueError: if guesses_used is negative or if max_guesses is less
+            than 1.
     """
-    if max_guesses < 1:
-        raise ValueError("max_guesses must be at least 1")
-
-    with open("flag_game_countries.json", "r", encoding="utf-8") as file:
-        country_database = json.load(file)
-
-    valid_names = []
-    for country in country_database:
-        valid_names.append(country["country"].lower())
-
-    guesses_used = 0
-    counted_guesses = []
-
-    for guess in previous_guesses:
-        normalized_guess = str(guess).strip().lower()
-
-        is_country = normalized_guess in valid_names
-        is_repeat = normalized_guess in counted_guesses
-
-        if is_country and not is_repeat and guesses_used < max_guesses:
-            counted_guesses.append(normalized_guess)
-            guesses_used += 1
-
-    guesses_remaining = max_guesses - guesses_used
-
-    return {
-        "guesses_used": guesses_used,
-        "guesses_remaining": guesses_remaining,
-        "out_of_guesses": guesses_remaining == 0,
-    }
     pass

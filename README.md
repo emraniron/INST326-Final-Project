@@ -10,3 +10,4 @@
 | Method/function | Primary author | Techniques demonstrated |
 | --- | --- | --- |
 | `validate_guess` | Emran Sayed | `with` statements, `json.load()` |
+| `suggest_country_matches` | Emran Sayed | |

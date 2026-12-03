@@ -3,7 +3,7 @@
 ## Project files
 
 - `final_project.py` contains the Python game code.
-- `flag_game_countries.json` contains the country data compiled by Emran Sayed.
+- `flag_game_countries.json` contains country data that Emran Sayed compiled with help from ChatGPT.
 
 ## Attribution
 

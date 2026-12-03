@@ -1,38 +1,65 @@
 import json
 
 
-previous_guesses = []
 def validate_guess(guess, previous_guesses):
     """
-    Validate the player's country guess by checking the country
-    database, identifying possible misspellings, and preventing
-    repeated guesses. If the country isn't an exact match, compare
-    it against existing country names to suggest the closest valid match.
+    Accept country names, reject repeats, and suggest partial matches.
 
-    Sequence:
-        Normalize the input, search the database, check previous
-        guesses, and return the result.
+    Primary author: Emran Sayed
+    Techniques demonstrated: with statements and json.load()
 
-    Iteration:
-        Loop through country names to identify exact or similar matches.
-
-    Conditional:
-        Determine whether the guess is valid, misspelled,
-        repeated, or unrecognized.
+    Adds the lowercase country name to previous_guesses when accepted.
     """
-    with open("flag_game_countries.json", "r", encoding="utf-8") as f:
-        country_database = json.load(f)  # loads the json into country_database
-        
-    n_guess = guess.strip().lower() # normalizes the guess
+    with open("flag_game_countries.json", "r", encoding="utf-8") as file:
+        country_database = json.load(file)
+
+    normalized_guess = guess.strip().lower()
+
+    if normalized_guess in previous_guesses:
+        return "Already guessed"
 
     for country in country_database:
-        if n_guess == country["country"].lower():
-            if n_guess not in previous_guesses:
-                previous_guesses.append(n_guess)
-                return country["country"]
-            else:
-                return "Already Guessed lol"
+        country_name = country["country"]
+        if normalized_guess == country_name.lower():
+            previous_guesses.append(normalized_guess)
+            return country_name
+
+    suggestions = suggest_country_matches(guess, country_database)
+
+    if len(suggestions) == 1:
+        return f"Did you mean {suggestions[0]}?"
+    if suggestions:
+        return "Please choose: " + " or ".join(suggestions)
+
     return "Country not found"
+
+
+def suggest_country_matches(guess, country_database):
+    """
+    Return country names whose words match the guess's prefixes in order.
+
+    Primary author: Emran Sayed
+    """
+    guess_words = guess.lower().split()
+    if not guess_words:
+        return []
+
+    suggestions = []
+
+    for country in country_database:
+        country_name = country["country"]
+        next_word = 0
+
+        for country_word in country_name.lower().split():
+            if country_word.startswith(guess_words[next_word]):
+                next_word += 1
+                if next_word == len(guess_words):
+                    suggestions.append(country_name)
+                    break
+
+    return suggestions
+
+
 
 def eliminate_countries(possible_countries, previous_feedback):
     """

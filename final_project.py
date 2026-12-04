@@ -186,9 +186,7 @@ def guess_count(previous_guesses, max_guesses=10):
         "guesses_remaining": guesses_remaining,
         "out_of_guesses": guesses_remaining == 0,
     }
-    pass
 
-  
 def process_guess(guess_info, country_info):
     """
     Compare the player's guessed country against the target country using 
@@ -259,4 +257,3 @@ def calculate_rankings(game_results, player_records):
     rankings.sort(key = lambda player: player[1], reverse = True)
     return rankings
     pass
-     

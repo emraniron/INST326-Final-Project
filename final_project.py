@@ -67,7 +67,7 @@ def eliminate_countries(possible_countries, previous_feedback):
     previous guesses. Compare each remaining country against the known
     color and continent clues, removing countries that contradict the
     feedback.
-
+    Primary Author: Nurullokh Mullajonov
     Sequence:
         Retrieve previous feedback, evaluate possible countries,
         eliminate incompatible countries, and return the remaining list.
@@ -78,8 +78,46 @@ def eliminate_countries(possible_countries, previous_feedback):
     Conditional:
         Eliminate countries that contradict known color or continent
         information and keep those that satisfy all clues.
+    
+    Args:
+        possible_countries (list): country dictionaries from
+            flag_game_countries.json that could still be the answer.
+        previous_feedback (list): one dictionary per earlier guess with
+            "guess" (the guessed country's dictionary), "matching_colors"
+            (list of the guessed flag's colors that are in the answer's
+            flag), and "continent_match" (True if the continents match).
+
+    Returns:
+        list: the countries that agree with every clue so far.
     """
-    pass
+    remaining = []
+
+    for country in possible_countries:
+        country_colors = set(country["colors"])
+        fits_all_clues = True
+
+        for clue in previous_feedback:
+            guessed = clue["guess"]
+            matching_colors = set(clue["matching_colors"])
+            ruled_out_colors = set(guessed["colors"]) - matching_colors
+            same_continent = country["continent"] == guessed["continent"]
+
+            if country["country"] == guessed["country"]:
+                fits_all_clues = False
+            elif not matching_colors.issubset(country_colors):
+                fits_all_clues = False
+            elif country_colors & ruled_out_colors:
+                fits_all_clues = False
+            elif clue["continent_match"] != same_continent:
+                fits_all_clues = False
+
+            if not fits_all_clues:
+                break
+
+        if fits_all_clues:
+            remaining.append(country)
+
+    return remaining
 
 def guess_count(previous_guesses, max_guesses=10):
     """

@@ -107,6 +107,24 @@ def guess_count(guesses_used: int,
         ValueError: if guesses_used is negative or if max_guesses is less
             than 1.
     """
+      if max_guesses < 1:
+        raise ValueError("max_guesses must be at least 1")
+
+    guesses_used = 0
+
+    for guess in previous_guesses:
+        if guesses_used == max_guesses:
+            break
+        if guess.strip():
+            guesses_used += 1
+
+    guesses_remaining = max_guesses - guesses_used
+
+    return {
+        "guesses_used": guesses_used,
+        "guesses_remaining": guesses_remaining,
+        "out_of_guesses": guesses_remaining == 0,
+    }
     pass
 
 

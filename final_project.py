@@ -81,41 +81,42 @@ def eliminate_countries(possible_countries, previous_feedback):
     """
     pass
 
-def guess_count(guesses_used: int,
-                max_guesses: int = 10) -> dict:
+def guess_count(previous_guesses, max_guesses=10):
     """
-    Updates the number of guesses a player has used and checks whether the
-    player has any tries left in the game.
+    Count the guesses a player has used and check whether any tries are left.
 
-    The function adds the player's latest guess to the number of guesses used
-    so far and compares it with the maximum number of tries allowed. The
-    result can be used to show the player how many guesses remain and to end
-    the game once the 10 tries limit has been reached.
+    Primary author: Ugonna Udoji
+    Techniques demonstrated: for loops and dictionary return values
+
+    Sequence:
+        Validate the limit, count the player's guesses, calculate how many
+        remain, and return the updated counts.
+
+    Iteration:
+        Loop through previous_guesses, adding one to the count for each guess.
+
+    Conditional:
+        Stop counting at max_guesses and mark the player as out of guesses
+        when no tries remain.
 
     Args:
-        guesses_used (int): the number of guesses the player has already made
-            before the current guess.
-        max_guesses (int): the maximum number of guesses the player is
-            allowed to make. (Default: 10)
+        previous_guesses (list): the player's accepted guesses so far,
+            including the latest one.
+        max_guesses (int): the most guesses allowed. (Default: 10)
 
     Returns:
-        dict: a dictionary containing the updated number of guesses used, the
-            number of guesses remaining, and whether the player has run out of
-            guesses.
+        dict: "guesses_used", "guesses_remaining", and "out_of_guesses".
 
     Raises:
-        ValueError: if guesses_used is negative or if max_guesses is less
-            than 1.
+        ValueError: if max_guesses is less than 1.
     """
-      if max_guesses < 1:
+    if max_guesses < 1:
         raise ValueError("max_guesses must be at least 1")
 
     guesses_used = 0
 
     for guess in previous_guesses:
-        if guesses_used == max_guesses:
-            break
-        if guess.strip():
+        if guesses_used < max_guesses:
             guesses_used += 1
 
     guesses_remaining = max_guesses - guesses_used
@@ -127,7 +128,7 @@ def guess_count(guesses_used: int,
     }
     pass
 
-
+  
 def process_guess(guess_info, country_info):
     """
     Compare the player's guessed country against the target country using 

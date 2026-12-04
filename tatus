@@ -1,0 +1,42 @@
+[33mcommit 993ea8bb26d18ca7454cf15b4fdd8b5868263e3f[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Yuhui Tong <yuhui@Yuhuis-MacBook-Air.local>
+Date:   Fri Dec 4 10:29:30 2026 -0500
+
+    complete
+
+ README.md | 2 [32m+[m[31m-[m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[33mcommit 5247539b6d1d5aa407cb641235344f7297cf8543[m
+Author: Yuhui Tong <yuhui@Yuhuis-MacBook-Air.local>
+Date:   Fri Dec 4 10:27:33 2026 -0500
+
+    complete
+
+ README.md | 2 [32m+[m[31m-[m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[33mcommit 68a9b884ac762f668f44e4f3aefde146560c5cbb[m
+Author: Yuhui Tong <yuhui@Yuhuis-MacBook-Air.local>
+Date:   Fri Dec 4 10:26:08 2026 -0500
+
+    complete
+
+ README.md | 2 [32m+[m[31m-[m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[33mcommit 87b66e42c5db669b0e4cf18168654c9a4f37fbf7[m
+Author: Yuhui Tong <yuhui@Yuhuis-MacBook-Air.local>
+Date:   Fri Dec 4 10:25:01 2026 -0500
+
+    complete
+
+ README.md | 2 [32m+[m[31m-[m
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+[33mcommit 4fa8e5a4c694a495363ca7529fce7def3aef021f[m
+Merge: 4caeba6 6d5621c
+Author: Yuhui Tong <yuhui@Yuhuis-MacBook-Air.local>
+Date:   Fri Dec 4 10:23:21 2026 -0500
+
+    Merge branch 'main' of https://github.com/emraniron/INST326-Final-Project

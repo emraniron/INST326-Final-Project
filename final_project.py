@@ -163,5 +163,21 @@ def calculate_rankings(game_results, player_records):
     Returns:
         rankings (list): a list of scores from highest to lowest. 
     """
+    for game in game_results:
+        name = game["player"]
+        multiplier = 2 if game["difficulty"] == "hard" else 1
+        score = (100 - game["attempts"] * 10) * multiplier if game["won"] else 0
+        if name not in player_records:
+            player_records[name] = {"total_score": 0, "best_score": 0, 
+                                    "games_played": 0}
+        player_records[name]["total_score"] += score
+        player_records[name]["games_played"] += 1
+        if score > player_records[name]["best_score"]:
+            player_records[name]["best_score"] = score
+    rankings = []
+    for name in player_records:
+        rankings.append((name, player_records[name]["total_score"]))
+    rankings.sort(key = lambda player: player[1], reverse = True)
+    return rankings
     pass
      

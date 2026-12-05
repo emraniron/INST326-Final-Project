@@ -1,4 +1,5 @@
 import json
+import random
 
 
 def validate_guess(guess, previous_guesses):
@@ -189,30 +190,60 @@ def guess_count(previous_guesses, max_guesses=10):
 
 def process_guess(guess_info, country_info):
     """
-    Compare the player's guessed country against the target country using 
-    flag colors and continent information. Generate feedback showing which 
-    colors are shared and whether the continent matches.
-    Tracks the player's attempts and determine whether they have won or lost.
+    status: imcomplete
+    Author: Oluwaseyitan Fashina
+    
+    Compares the guessed country with the target country to generate feedback 
+    based on flag colors, continent, and country name.
     
     Sequence: Retrieve country Information, compare colors and continents,
-        update attempts, and generate feedback.
+         ,and generate feedback.
     
     Iteration: Loop thorugh the flag colors to compare them against the target
         flag
     COnditional: Check for matching colors, matching continents, correct guesses
-        and the 10 attempt limit.
+        
         
     Args:
-        guess_info (dict): a dictionary containing the updated number of 
-            guesses used, the number of guesses remaining, and whether the 
-            player has run out of guesses.
+        guess_info (dict): a dictionary containing the guessed country flag info
         
-        country_info (dict): a dictionary containing country info.
+        country_info (dict): a dictionary containing  the country info that the 
+        player is trying to guess
         
-    Returns: remaining (list): a list of the remaining possible countries. 
+    Returns: feedback (dict): feedback containing the guessed country's 
+    information, matching colors, nonmatching guessed colors, whether the
+    continents match, and whether the guess is correct. 
             
+    Claimed technique: Set operations (intersection and difference).
     
     """
+    
+    guess_colors = set(guess_info["colors"])
+    country_colors = set(country_info["colors"])
+
+    matching_colors = guess_colors & country_colors
+    other_colors = guess_colors - country_colors
+    
+    matching_cotinents = (guess_info["continent"] == country_info["continent"])
+    
+    correct = guess_info["country"] == country_info["country"]
+    
+    # feedback = (f"{guess_info["country"]} | {",".join(matching_colors)}"
+    #     f"{",".join(other_colors)}| {"Yes" if matching_cotinents else "NO"}")
+    
+    feedback ={
+        "guess":guess_info,
+        "matching_colors":list(matching_colors),
+        "continent_match":matching_cotinents,
+        "other_colors":list(other_colors),
+        "correct_guess":correct
+    }
+    
+    return feedback
+    
+    
+    
+    
     
     
 def calculate_rankings(game_results, player_records):
@@ -257,3 +288,67 @@ def calculate_rankings(game_results, player_records):
     rankings.sort(key = lambda player: player[1], reverse = True)
     return rankings
     pass
+
+
+def main():
+    """
+    status:  incomplete
+    Author:Oluwaseyitan Fashina
+    
+    Initializes the flag guessing game, loads the country database,
+    selects a random target country, and manages the player interaction.
+    
+    Coordinates the guess validation, attempt tracking, and feedback
+    generation through the corresponding functions of other team members.
+    
+    Claimed technique: List comprehension
+
+    
+    """
+    with open("flag_game_countries.json", "r", encoding="utf-8") as file:
+            country_database = json.load(file)
+    country_names = [country["country"] for country in country_database]
+    
+    while True:
+        country_to_guess_info = random.choice(country_database)
+        country_to_guess = country_to_guess_info["country"]
+        
+        
+        
+        previous_guesses = []
+        
+        previous_feedback = []
+        print("Welcome to our Flag Guessing Game!")
+        player = input("Enter your name")
+        
+        print("You have 10 attempts to guess the country. Good luck!")
+        
+        
+        
+        
+        
+        
+        while True:
+            player_guess = input("Enter your guess")
+            guess = validate_guess(player_guess,previous_guesses)
+            if guess in country_names:
+                break
+            else:
+                print(guess)
+        
+        for country in country_database:
+            if country["country"] == guess:
+                guessed_country_info = country
+                break
+        count_info = guess_count(previous_guesses)
+        feedback = process_guess(guessed_country_info,country_to_guess_info)
+                
+            
+                
+                
+                
+    
+        
+        
+        
+    

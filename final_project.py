@@ -191,25 +191,25 @@ def guess_count(previous_guesses, max_guesses=10):
 
 def process_guess(guess_info, country_info):
     """
-    status: imcomplete
+    status: Complete
     Author: Oluwaseyitan Fashina
     
     Compares the guessed country with the target country to generate feedback 
     based on flag colors, continent, and country name.
     
-    Sequence: Retrieve country Information, compare colors and continents,
-         ,and generate feedback.
+    Sequence: Retrieve country information, convert flag colors into
+    sets, compare colors and continents, and generate feedback.
     
-    Iteration: Loop thorugh the flag colors to compare them against the target
-        flag
-    COnditional: Check for matching colors, matching continents, correct guesses
+    Conditional: Check for matching colors, matching continents, and 
+    whether the guessed country is correct
         
         
     Args:
-        guess_info (dict): a dictionary containing the guessed country flag info
+        guess_info (dict): a dictionary containing info about the country guessed
+            by the person
         
-        country_info (dict): a dictionary containing  the country info that the 
-        player is trying to guess
+        country_info (dict): a dictionary containing  info about the country 
+        that the player is trying to guess
         
     Returns: feedback (dict): feedback containing the guessed country's 
     information, matching colors, nonmatching guessed colors, whether the
@@ -292,20 +292,63 @@ def calculate_rankings(game_results, player_records):
 
 
 class FeedbackHistoryBoard:
+    """
+    Staus: Complete but subject to change
+    Author: Oluwaseyitan Fashina
+    
+    Represents the feedback historyboard for the Flag guessing game 
+    
+    It stores and displays feedback from the player's previous guesses
+    throughout the game.
+    
+    Attributes:
+        title (str): The title of the game.
+        feedback_entries (list): A list of dictionaries containing feedback
+            from the player's previous guesses.
+    """
+    
+    
     def __init__(self):
+        """
+        Author: Oluwaseyitan Fashina
+        
+        Initializes the feedback history board.
+        
+        Side effects:
+            Creates the title and initializes an empty list for storing
+            feedback from the player's guesses.
+        """
+        
+        
+    
         self.title = "Flag Guessing Game"
         self.feedback_entries = []
         
         
     def add_feedback(self,feedback):
         """
-        Adds feedback to feedback_entries
+        Author: Oluwaseyitan Fashina
+        
+        Adds feedback from the player's most recent guess to the 
+        feedback history
+        
+        Args:
+            feedback (dict): A dictionary containing the feedback generated from
+                the player's guess
+            Side effects:
+                Updates feedback_entries by adding the new feedback.
         """
         self.feedback_entries.append(feedback)
         
     def get_previous_feedback(self):
         """
-        Returns the previous feedback
+        Author: Oluwaseyitan Fashina
+
+        Retrieves the feedback from all previous guesses made during the current
+        game.
+
+        Returns:
+            list: A list of dictionaries containing previous feedback.
         """
         
         return self.feedback_entries
@@ -315,7 +358,26 @@ class FeedbackHistoryBoard:
         
     def row__maker(self,feedback):
         """
-        Makes visual lines for display feedback
+        Author: Oluwaseyitan Fashina
+
+        Converts the feedback from an individual guess into a readable
+        DataFrame row.
+
+        Sequence: Retrieve the guessed country's information, format
+            the matching and nonmatching colors, and create a DataFrame.
+
+        Conditional: Display None when there are no matching or nonmatching
+            colors and convert the continent comparison into a Yes or No 
+            response.
+
+        Args:
+            feedback (dict): A dictionary containing information and 
+                feedback from an individual guess.
+
+        Returns:
+            DataFrame: A single row containing the guessed country,
+                matching colors, nonmatching colors, and whether the continents 
+                match.
         """
         guess_text = feedback["guess"]["country"]
         matching_colors_text = (", ".join(feedback["matching_colors"]) 
@@ -348,7 +410,27 @@ class FeedbackHistoryBoard:
         
     def display_feedback(self,count_info):
         """
-        Display all the players guesses so far in a readable format
+        Author: Oluwaseyitan Fashina
+
+        Displays all the player's previous guesses and their feedback in a 
+        table, along with the remaining number of attempts.
+
+        Sequence: Display the game title and remaining attempts, 
+        create an empty DataFrame, combine the feedback rows,
+            and display the completed table.
+
+        Iteration: Loop through the previous feedback entries and
+            concatenate each formatted row into the DataFrame.
+
+        Args:
+            count_info (dict): A dictionary containing information
+                about the player's attempts.
+
+        Side effects:
+            Displays the feedback history and remaining guesses
+            in the terminal.
+            
+        Claimed technique:  Concatenating Pandas DataFrame
         """
         print(self.title)
         print(f"Guesses remaining: {count_info["guesses_remaining"]}")
@@ -371,16 +453,25 @@ class FeedbackHistoryBoard:
 
 def main():
     """
-    status:  incomplete
-    Author:Oluwaseyitan Fashina
-    
-    Initializes the flag guessing game, loads the country database,
-    selects a random target country, and manages the player interaction.
-    
-    Coordinates the guess validation, attempt tracking, and feedback
-    generation through the corresponding functions of other team members.
-    
-    Claimed technique: List comprehension
+    Status: Incomplete
+    Author: Oluwaseyitan Fashina
+
+    Initializes the Flag Guessing Game, loads the country database, selects 
+    a random target country, and manages player interaction.
+
+    Coordinates guess validation, attempt tracking, feedback generation, 
+    country elimination, and the feedback history board through the 
+    corresponding functions and methods.
+
+    Sequence: Load the country database, initialize the game, receive and 
+        validate guesses, generate feedback, display feedback, and determine 
+        whether the player wins or loses.
+
+    Iteration: Loop through games, player attempts, and country
+        information to manage the game.
+
+    Conditional: Check whether guesses are valid, determine whether the player 
+        has won or lost, and determine whether the player wants to play again.
 
     
     """

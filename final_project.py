@@ -1,5 +1,6 @@
 import json
 import random
+import pandas as pd
 
 
 def validate_guess(guess, previous_guesses):
@@ -290,6 +291,84 @@ def calculate_rankings(game_results, player_records):
     pass
 
 
+class FeedbackHistoryBoard:
+    def __init__(self):
+        self.title = "Flag Guessing Game"
+        self.feedback_entries = []
+        
+        
+    def add_feedback(self,feedback):
+        """
+        Adds feedback to feedback_entries
+        """
+        self.feedback_entries.append(feedback)
+        
+    def get_previous_feedback(self):
+        """
+        Returns the previous feedback
+        """
+        
+        return self.feedback_entries
+        
+        
+        
+        
+    def row__maker(self,feedback):
+        """
+        Makes visual lines for display feedback
+        """
+        guess_text = feedback["guess"]["country"]
+        matching_colors_text = (", ".join(feedback["matching_colors"]) 
+                                if feedback["matching_colors"] 
+                                else "None")
+        
+        other_colors_text = (", ".join(feedback["other_colors"]) 
+                                if feedback["other_colors"] 
+                                else "None")
+        content_match_text = ("Yes" if feedback["continent_match"] else "NO")
+        
+        
+        
+        
+        # feedback_line = (f"{guess_text} | {matching_colors_text } | "
+        #                     f"{other_colors_text}| {content_match_text} | ")
+        
+        # return feedback_line
+        
+        return pd.DataFrame([{
+            "Country": guess_text,
+            "Matching Colors":matching_colors_text,
+            "Non-matching colors":other_colors_text,
+             "Same Continent?":content_match_text
+        }])
+        
+        
+        
+        
+        
+    def display_feedback(self,count_info):
+        """
+        Display all the players guesses so far in a readable format
+        """
+        print(self.title)
+        print(f"Guesses remaining: {count_info["guesses_remaining"]}")
+        print("------------------------------------------")
+        
+        # for country in self.feedback_entries:
+        #     print(self.line_maker(country))
+        
+        df = pd.DataFrame(columns=["Country", "Matching Colors",
+                                   "Non-matching colors", "Same Continent?"])
+        
+        for country in self.feedback_entries:
+            df = pd.concat([df,self.row__maker(country)],ignore_index=True)
+        print(df)
+            
+            
+        
+    
+
+
 def main():
     """
     status:  incomplete
@@ -309,46 +388,75 @@ def main():
             country_database = json.load(file)
     country_names = [country["country"] for country in country_database]
     
-    while True:
+    running = True
+    
+    while running:
         country_to_guess_info = random.choice(country_database)
         country_to_guess = country_to_guess_info["country"]
+        gameboard = FeedbackHistoryBoard()
         
         
         
         previous_guesses = []
-        
-        previous_feedback = []
         print("Welcome to our Flag Guessing Game!")
-        player = input("Enter your name")
-        
+        player = input("Enter your name: ")
         print("You have 10 attempts to guess the country. Good luck!")
         
-        
-        
-        
-        
-        
+     
         while True:
-            player_guess = input("Enter your guess")
-            guess = validate_guess(player_guess,previous_guesses)
-            if guess in country_names:
-                break
-            else:
-                print(guess)
-        
-        for country in country_database:
-            if country["country"] == guess:
-                guessed_country_info = country
-                break
-        count_info = guess_count(previous_guesses)
-        feedback = process_guess(guessed_country_info,country_to_guess_info)
+            while True:
                 
+                player_guess = input("Enter your guess: ")
+                print()
+                guess = validate_guess(player_guess,previous_guesses)
+                if guess in country_names:
+                    break
+                else:
+                    print(guess) #Error messing/ sugesstion
+        
+
+                
+        
+            for country in country_database:
+                if country["country"] == guess:
+                    guessed_country_info = country
+                    break
+            count_info = guess_count(previous_guesses)
+            feedback = process_guess(guessed_country_info,country_to_guess_info)
+            gameboard.add_feedback(feedback)
+            remaining_countries = eliminate_countries(country_database,
+                                gameboard.get_previous_feedback())
+            
+            gameboard.display_feedback(count_info)
+            
+            if feedback["correct_guess"] == False:
+                if count_info["out_of_guesses"]:
+                    print("You Lose. Better luck Next time.")
+                    break
+                else:
+                    continue
+            else:
+                print(f"You won in {count_info["guesses_used"]} attempts")
+                retry = input("Play again?(N to end game, Y to retry):")
+                print()
+                if retry.lower() in ["n","no"]:
+                    running = False
+                    break
+                else:
+                    break
+                
+                
+                
+        
+        
+                    
+                
+                        
+                        
+                        
             
                 
                 
-                
-    
-        
-        
-        
-    
+if __name__ == "__main__":
+    main()
+            

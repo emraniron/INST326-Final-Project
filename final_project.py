@@ -295,7 +295,7 @@ def calculate_rankings(game_results, player_records):
     for game in game_results:
         name = game["player"]
         multiplier = 2 if game["difficulty"] == "hard" else 1
-        score = (100 - game["attempts"] * 10) * multiplier if game["won"] else 0
+        score = (110 - game["attempts"] * 10) * multiplier if game["won"] else 0
         if name not in player_records:
             player_records[name] = {"total_score": 0, "best_score": 0, 
                                     "games_played": 0}
@@ -305,7 +305,7 @@ def calculate_rankings(game_results, player_records):
             player_records[name]["best_score"] = score
     rankings = []
     for name in player_records:
-        rankings.append((name, player_records[name]["total_score"]))
+        rankings.append((name, player_records[name]["best_score"]))
     rankings.sort(key = lambda player: player[1], reverse = True)
     return rankings
     pass
@@ -548,8 +548,8 @@ def main():
         
         country_to_guess_info = random.choice(difficulty_countries)
         country_to_guess = country_to_guess_info["country"]
-        
-        print(f"Testing purpose: Answer is {country_to_guess}")
+        # Uncommmit for testing purposes
+        # print(f"Testing purpose: Answer is {country_to_guess}")
         
         gameboard = GameBoard()
         previous_guesses = []

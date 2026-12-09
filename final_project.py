@@ -229,9 +229,7 @@ def process_guess(guess_info, country_info):
     
     correct = guess_info["country"] == country_info["country"]
     
-    # feedback = (f"{guess_info["country"]} | {",".join(matching_colors)}"
-    #     f"{",".join(other_colors)}| {"Yes" if matching_cotinents else "NO"}")
-    
+
     feedback ={
         "guess":guess_info,
         "matching_colors":list(matching_colors),
@@ -267,10 +265,6 @@ def make_game_result(player,difficulty,count_info,feedback):
         
         
     }
-    
-    
-    
-    
     
     
 def calculate_rankings(game_results, player_records):
@@ -344,9 +338,7 @@ class GameBoard:
             Creates the title and initializes an empty list for storing
             feedback from the player's guesses.
         """
-        
-        
-    
+
         self.title = "Flag Guessing Game"
         self.feedback_entries = []
         
@@ -378,9 +370,7 @@ class GameBoard:
         """
         
         return self.feedback_entries
-        
-        
-        
+ 
         
     def row__maker(self,feedback):
         """
@@ -415,14 +405,6 @@ class GameBoard:
                                 else "None")
         content_match_text = ("Yes" if feedback["continent_match"] else "NO")
         
-        
-        
-        
-        # feedback_line = (f"{guess_text} | {matching_colors_text } | "
-        #                     f"{other_colors_text}| {content_match_text} | ")
-        
-        # return feedback_line
-        
         return pd.DataFrame([{
             "Country": guess_text,
             "Matching Colors":matching_colors_text,
@@ -430,10 +412,7 @@ class GameBoard:
              "Same Continent?":content_match_text
         }])
         
-        
-        
-        
-        
+       
     def display_feedback(self,count_info):
         """
         Author: Oluwaseyitan Fashina
@@ -461,9 +440,7 @@ class GameBoard:
         print(self.title)
         print(f"Guesses remaining: {count_info["guesses_remaining"]}")
         print("------------------------------------------")
-        
 
-        
         df = pd.DataFrame(columns=["Country", "Matching Colors",
                                    "Non-matching colors", "Same Continent?"])
         
@@ -501,16 +478,6 @@ class GameBoard:
         print(df)
         print()
                 
-            
-            
-            
-            
-            
-            
-        
-    
-
-
 def main():
     """
     Status: Complete untill more functions are added
@@ -541,22 +508,12 @@ def main():
             
     game_results = []
     
-   
-    
-    
     country_names = [country["country"] for country in country_database]
     
     game_running = True
     
     while game_running:
-        # country_to_guess_info = random.choice(country_database)
-        # country_to_guess = country_to_guess_info["country"]
-        # print(country_to_guess)
-        # gameboard = FeedbackHistoryBoard()
-        
-        
-        
-        # previous_guesses = []
+
         print("--------------------------------------------------")
         print("Welcome to our Flag Guessing Game!")
         print()
@@ -651,7 +608,6 @@ def main():
                 print()
                 break
                 
-        
         game_result = make_game_result(player,difficulty,count_info,feedback)
         
         game_results.append(game_result)
@@ -672,19 +628,7 @@ def main():
         else:
             continue
                 
-                
-                
-                
-                
-        
-        
-                    
-                
-                        
-                        
-                        
-            
-                
+                     
                 
 if __name__ == "__main__":
     main()

@@ -229,9 +229,7 @@ def process_guess(guess_info, country_info):
     
     correct = guess_info["country"] == country_info["country"]
     
-    # feedback = (f"{guess_info["country"]} | {",".join(matching_colors)}"
-    #     f"{",".join(other_colors)}| {"Yes" if matching_cotinents else "NO"}")
-    
+
     feedback ={
         "guess":guess_info,
         "matching_colors":list(matching_colors),
@@ -241,10 +239,32 @@ def process_guess(guess_info, country_info):
     }
     
     return feedback
+
+def make_game_result(player,difficulty,count_info,feedback):
+    """
+    Constructs a dicitonary containing the results of a completed game.
     
+    Args:
+        player (str): The name of the player.
+        difficulty (str): The selected difficulty level.
+        count_info (dict): Information about the player's attempts.
+        feedback (dict): Feedback from the player's final guess.
+        
     
+    Returns:
+        dict: The player's name, difficulty, number of attempts, and whether the
+        player won the game.
+    """
     
-    
+    return {
+        "player":player,
+        "difficulty":difficulty,
+        "attempts":count_info["guesses_used"],
+        "won":feedback["correct_guess"]
+        
+        
+        
+    }
     
     
 def calculate_rankings(game_results, player_records):
@@ -291,15 +311,15 @@ def calculate_rankings(game_results, player_records):
     pass
 
 
-class FeedbackHistoryBoard:
+class GameBoard:
     """
-    Staus: Complete but subject to change
+    Staus: Complete 
     Author: Oluwaseyitan Fashina
     
-    Represents the feedback historyboard for the Flag guessing game 
+    Represents the display boards for the Flag guessing game 
     
-    It stores and displays feedback from the player's previous guesses
-    throughout the game.
+    Manages the player's feedback history and displays both the feedback table
+    and the leaderboard using Pandas DataFrames.
     
     Attributes:
         title (str): The title of the game.
@@ -318,9 +338,7 @@ class FeedbackHistoryBoard:
             Creates the title and initializes an empty list for storing
             feedback from the player's guesses.
         """
-        
-        
-    
+
         self.title = "Flag Guessing Game"
         self.feedback_entries = []
         
@@ -352,9 +370,7 @@ class FeedbackHistoryBoard:
         """
         
         return self.feedback_entries
-        
-        
-        
+ 
         
     def row__maker(self,feedback):
         """
@@ -389,14 +405,6 @@ class FeedbackHistoryBoard:
                                 else "None")
         content_match_text = ("Yes" if feedback["continent_match"] else "NO")
         
-        
-        
-        
-        # feedback_line = (f"{guess_text} | {matching_colors_text } | "
-        #                     f"{other_colors_text}| {content_match_text} | ")
-        
-        # return feedback_line
-        
         return pd.DataFrame([{
             "Country": guess_text,
             "Matching Colors":matching_colors_text,
@@ -404,10 +412,7 @@ class FeedbackHistoryBoard:
              "Same Continent?":content_match_text
         }])
         
-        
-        
-        
-        
+       
     def display_feedback(self,count_info):
         """
         Author: Oluwaseyitan Fashina
@@ -435,37 +440,60 @@ class FeedbackHistoryBoard:
         print(self.title)
         print(f"Guesses remaining: {count_info["guesses_remaining"]}")
         print("------------------------------------------")
-        
-        # for country in self.feedback_entries:
-        #     print(self.line_maker(country))
-        
+
         df = pd.DataFrame(columns=["Country", "Matching Colors",
                                    "Non-matching colors", "Same Continent?"])
         
         for country in self.feedback_entries:
             df = pd.concat([df,self.row__maker(country)],ignore_index=True)
         print(df)
-            
-            
         
-    
-
-
+        
+    def display_leaderboard(self, leaderboard):
+        
+        """
+        Author: Oluwaseyitan Fashina
+        
+        Displays the player rankings in a readable table
+        
+        Sequence:
+            Creates an empty DataFrame, converts each player record into a row,
+            concatentates the rows, and then displays the table
+            
+        Args:
+            leaderboard (list): A list of tuples containing player names and
+            their scores, ordered by ranking.
+            
+        Side effects:
+            Displays the player rankings in the terminal.
+        """
+        df = pd.DataFrame(columns=["Name", "Score"])
+        for record in leaderboard:
+            row = pd.DataFrame([record],index=[len(df) + 1],
+                                columns=df.columns)
+            df = pd.concat([df,row],ignore_index=False)
+        
+        print("Leaderboard")
+        print("___________________________")
+        print(df)
+        print()
+                
 def main():
     """
-    Status: Incomplete
+    Status: Complete untill more functions are added
     Author: Oluwaseyitan Fashina
 
-    Initializes the Flag Guessing Game, loads the country database, selects 
-    a random target country, and manages player interaction.
+    Initializes and manages the Flag Guessing Game
 
-    Coordinates guess validation, attempt tracking, feedback generation, 
+    Coordinates difficulty selection, random country selection,
+    guess validation, attempt tracking, feedback generation, 
     country elimination, and the feedback history board through the 
     corresponding functions and methods.
 
-    Sequence: Load the country database, initialize the game, receive and 
-        validate guesses, generate feedback, display feedback, and determine 
-        whether the player wins or loses.
+    Sequence:
+        Loads the country database, receives player information,
+        selects a target country based on difficulty, processs guesses, 
+        determines the game result, and displays the  rankings.
 
     Iteration: Loop through games, player attempts, and country
         information to manage the game.
@@ -477,31 +505,72 @@ def main():
     """
     with open("flag_game_countries.json", "r", encoding="utf-8") as file:
             country_database = json.load(file)
+            
+    game_results = []
+    
     country_names = [country["country"] for country in country_database]
     
     player_records = {}
     
     running = True
+
+    game_running = True
     
-    while running:
-        country_to_guess_info = random.choice(country_database)
-        country_to_guess = country_to_guess_info["country"]
-        gameboard = FeedbackHistoryBoard()
-        
-        
-        
-        previous_guesses = []
+    while game_running:
+
+        print("--------------------------------------------------")
         print("Welcome to our Flag Guessing Game!")
+
         player = input("Enter your name: ")
         difficulty = ""
         while difficulty not in ["easy", "hard"]:
             difficulty = input("Choose a difficulty (easy/hard): ").strip().lower()
         max_guesses = 5 if difficulty == "hard" else 10
         print(f"You have {max_guesses} attempts to guess the country. Good luck!")
+
+        print()
+        player = input("Enter your name: ").strip().capitalize()
+        print()
+         
+        difficulty = input("Enter Mode (Easy or Hard):").strip().lower()
+        choosing_difficulty = True
+        while choosing_difficulty:
+            if difficulty == "easy":
+                
+                difficulty_countries = ([country 
+                                     for country in country_database 
+                                     if country["familiarity"] >= 3 
+                                     and country["flag_complexity"] <= 3]) 
+                break
+            elif difficulty == "hard":
+                
+                difficulty_countries = ([country
+                                     for country in country_database 
+                                     if country["familiarity"] < 3 
+                                     or country["flag_complexity"] > 3])
+                break
+            else:
+                print("Invalid input, Choose Easy or hard ")   
+                difficulty = input("Enter Mode (Easy or Hard)")             
+            
+
         
-     
-        while True:
-            while True:
+        print("You have 10 attempts to guess the country. Good luck!")
+        print()
+        
+        
+        country_to_guess_info = random.choice(difficulty_countries)
+        country_to_guess = country_to_guess_info["country"]
+        
+        print(f"Testing purpose: Answer is {country_to_guess}")
+        
+        gameboard = GameBoard()
+        previous_guesses = []
+        
+        game_round = True
+        while game_round:
+            inputting = True
+            while inputting:
                 
                 player_guess = input("Enter your guess: ")
                 print()
@@ -521,11 +590,12 @@ def main():
             count_info = guess_count(previous_guesses, max_guesses)
             feedback = process_guess(guessed_country_info,country_to_guess_info)
             gameboard.add_feedback(feedback)
-            remaining_countries = eliminate_countries(country_database,
+            possible_countries = eliminate_countries(country_database,
                                 gameboard.get_previous_feedback())
             
-            gameboard.display_feedback(count_info)
             
+            
+
             if feedback["correct_guess"]:
                 print(f"You won in {count_info["guesses_used"]} attempts")
                 won = True
@@ -565,6 +635,54 @@ def main():
             running = False
 
 
+            if feedback["correct_guess"] == False:
+                gameboard.display_feedback(count_info)
+                if count_info["out_of_guesses"]:
+                    print(
+                        f"You Lose. The answer was {country_to_guess}")
+                    break
+                elif (count_info["guesses_remaining"] <= 5 
+                      and len(possible_countries) <= 7):
+                    
+                    print(f"Possible countries are {', '.join(
+                    country["country"] for country in possible_countries)} ")
+                    print()
+                else:
+                    continue
+            else:
+                print(
+                    f"You won in {count_info["guesses_used"]} "
+                    f"{
+                        'attempt'
+                        if count_info["guesses_used"] == 1 
+                        else 'attempts'
+                        }"
+                        )
+                print()
+                break
+                
+        game_result = make_game_result(player,difficulty,count_info,feedback)
+        
+        game_results.append(game_result)
+        
+        player_records = {}
+        leaderboard = calculate_rankings(game_results,player_records)
+        
+        gameboard.display_leaderboard(leaderboard)
+            
+        
+                
+        retry = input(
+            "Play again?(N to end game, any other key to play again):")
+        print()
+        if retry.lower() in ["n","no"]:
+            game_running = False
+            break
+        else:
+            continue
+                
+                     
+                
 if __name__ == "__main__":
     main()
             

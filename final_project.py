@@ -510,24 +510,12 @@ def main():
     
     country_names = [country["country"] for country in country_database]
     
-    player_records = {}
-    
-    running = True
-
     game_running = True
     
     while game_running:
 
         print("--------------------------------------------------")
         print("Welcome to our Flag Guessing Game!")
-
-        player = input("Enter your name: ")
-        difficulty = ""
-        while difficulty not in ["easy", "hard"]:
-            difficulty = input("Choose a difficulty (easy/hard): ").strip().lower()
-        max_guesses = 5 if difficulty == "hard" else 10
-        print(f"You have {max_guesses} attempts to guess the country. Good luck!")
-
         print()
         player = input("Enter your name: ").strip().capitalize()
         print()
@@ -553,7 +541,6 @@ def main():
                 print("Invalid input, Choose Easy or hard ")   
                 difficulty = input("Enter Mode (Easy or Hard)")             
             
-
         
         print("You have 10 attempts to guess the country. Good luck!")
         print()
@@ -587,7 +574,7 @@ def main():
                 if country["country"] == guess:
                     guessed_country_info = country
                     break
-            count_info = guess_count(previous_guesses, max_guesses)
+            count_info = guess_count(previous_guesses)
             feedback = process_guess(guessed_country_info,country_to_guess_info)
             gameboard.add_feedback(feedback)
             possible_countries = eliminate_countries(country_database,
@@ -595,46 +582,6 @@ def main():
             
             
             
-
-            if feedback["correct_guess"]:
-                print(f"You won in {count_info["guesses_used"]} attempts")
-                won = True
-                break
-            if count_info["out_of_guesses"]:
-                print("You Lose. Better luck Next time.")
-                print(f"The country was {country_to_guess}.")
-                won = False
-                break
-
-        game_result = {
-            "player": player,
-            "difficulty": difficulty,
-            "attempts": count_info["guesses_used"],
-            "won": won,
-        }
-        rankings = calculate_rankings([game_result], player_records)
-
-        print()
-        print("Leaderboard")
-        print("------------------------------------------")
-        rank = 0
-        previous_score = None
-        for position, (name, total_score) in enumerate(rankings, start=1):
-            if total_score != previous_score:   # tied players share a rank
-                rank = position
-                previous_score = total_score
-            record = player_records[name]
-            print(f"{rank}. {name} - {total_score} points "
-                  f"(best: {record["best_score"]}, "
-                  f"games: {record["games_played"]})")
-        print()
-
-        retry = input("Play again?(N to end game, Y to retry):")
-        print()
-        if retry.lower() in ["n", "no"]:
-            running = False
-
-
             if feedback["correct_guess"] == False:
                 gameboard.display_feedback(count_info)
                 if count_info["out_of_guesses"]:

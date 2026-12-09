@@ -12,7 +12,8 @@
 | `validate_guess` | Emran Sayed | `with` statements, `json.load()` |
 | `suggest_country_matches` | Emran Sayed | |
 | `calculate_rankings` | Yuhui Tong | Conditional expressions, key function with `list.sort()` |
-| `eliminate_countries` | Nurullokh Mullajonov | |
+| `eliminate_countries` | Nurullokh Mullajonov | Comprehensions/generator |
+| `suggest_best_guess` | Nurullokh Mullajonov | Suggest_best_guess |
 | `guess_count` | Ugonna Udoji | |
 | `process_guess` | Oluwaseyitan Fashina | Set operations |
 | `main` | Oluwaseyitan Fashina, Yuhui Tong | |

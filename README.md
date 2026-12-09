@@ -16,7 +16,7 @@
 | `guess_count` | Ugonna Udoji | |
 | `process_guess` | Oluwaseyitan Fashina | Set operations |
 | `main` | Oluwaseyitan Fashina | |
-| `FeedbackHistoryBoard.display_feedback` | Oluwaseyitan Fashina | Concatenating Pandas DataFrames |
+| `GameBoard.display_feedback` | Oluwaseyitan Fashina | Concatenating Pandas DataFrames |
 
 
 ## Installation

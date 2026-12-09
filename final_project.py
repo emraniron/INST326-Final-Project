@@ -61,26 +61,24 @@ def suggest_country_matches(guess, country_database):
 
     return suggestions
 
-
-
 def eliminate_countries(possible_countries, previous_feedback):
     """
-    Narrow down the list of possible countries using feedback from
-    previous guesses. Compare each remaining country against the known
-    color and continent clues, removing countries that contradict the
-    feedback.
-    Primary Author: Nurullokh Mullajonov
-    Sequence:
-        Retrieve previous feedback, evaluate possible countries,
-        eliminate incompatible countries, and return the remaining list.
+    Narrow down the countries that could still be the answer, using the
+    feedback from every earlier guess.
 
-    Iteration:
-        Loop through countries and previous clues to check compatibility.
+    Primary author: Nurullokh Mullajonov
+    Techniques demonstrated: comprehensions or generator expressions
+
+    Sequence:
+        Go through each possible country, test it against every clue, and
+        return only the countries that pass all of them.
 
     Conditional:
-        Eliminate countries that contradict known color or continent
-        information and keep those that satisfy all clues.
-    
+        A country is removed if it is a country already guessed, if its
+        flag lacks a color the feedback said was shared, if its flag has a
+        color the feedback ruled out, or if it is on the wrong side of the
+        continent clue.
+
     Args:
         possible_countries (list): country dictionaries from
             flag_game_countries.json that could still be the answer.
@@ -92,34 +90,99 @@ def eliminate_countries(possible_countries, previous_feedback):
     Returns:
         list: the countries that agree with every clue so far.
     """
-    remaining = []
+    return [
+        country for country in possible_countries
+        if all(fits_clue(country, clue) for clue in previous_feedback)
+    ]
 
-    for country in possible_countries:
-        country_colors = set(country["colors"])
-        fits_all_clues = True
 
-        for clue in previous_feedback:
-            guessed = clue["guess"]
-            matching_colors = set(clue["matching_colors"])
-            ruled_out_colors = set(guessed["colors"]) - matching_colors
-            same_continent = country["continent"] == guessed["continent"]
+def fits_clue(country, clue):
+    """
+    Check whether one country could be the answer given one clue.
 
-            if country["country"] == guessed["country"]:
-                fits_all_clues = False
-            elif not matching_colors.issubset(country_colors):
-                fits_all_clues = False
-            elif country_colors & ruled_out_colors:
-                fits_all_clues = False
-            elif clue["continent_match"] != same_continent:
-                fits_all_clues = False
+    Primary author: Nurullokh Mullajonov
 
-            if not fits_all_clues:
-                break
+    Args:
+        country (dict): the country being tested.
+        clue (dict): feedback from one guess, as made by process_guess.
 
-        if fits_all_clues:
-            remaining.append(country)
+    Returns:
+        bool: True if the country agrees with the clue.
+    """
+    guessed = clue["guess"]
+    country_colors = set(country["colors"])
+    matching_colors = set(clue["matching_colors"])
+    ruled_out_colors = set(guessed["colors"]) - matching_colors
+    same_continent = country["continent"] == guessed["continent"]
 
-    return remaining
+    return (country["country"] != guessed["country"]
+            and matching_colors <= country_colors
+            and not country_colors & ruled_out_colors
+            and clue["continent_match"] == same_continent)
+
+
+def suggest_best_guess(possible_countries, country_database):
+    """
+    Pick the guess that is guaranteed to narrow the possible countries
+    down the most, no matter which of them is the real answer.
+
+    Primary author: Nurullokh Mullajonov
+    Techniques demonstrated: sequence unpacking
+
+    Sequence:
+        For every country the player could guess, pretend each possible
+        country is the answer and work out the feedback that guess would
+        get. Possible answers that would give the same feedback can't be
+        told apart by that guess, so they form one group. The largest group
+        is how many countries could still be left in the worst case. The
+        guess with the smallest worst case wins.
+
+    Iteration:
+        Loop through every candidate guess, and for each one loop through
+        every possible answer to group the answers by feedback.
+
+    Conditional:
+        Keep a new guess only if its worst case is smaller than the best so
+        far, or equal to it while the guess itself could be the answer
+        (so the suggestion might win outright).
+
+    Args:
+        possible_countries (list): country dictionaries that could still
+            be the answer, as returned by eliminate_countries.
+        country_database (list): every country the player may guess.
+
+    Returns:
+        tuple: (the suggested country's name, the most countries that
+            could be left after guessing it), or (None, 0) if no countries
+            are possible.
+    """
+    if not possible_countries:
+        return None, 0
+
+    best_name, best_worst_case, best_is_possible = None, None, False
+
+    for guess in country_database:
+        groups = {}
+        for answer in possible_countries:
+            feedback = process_guess(guess, answer)
+            key = (feedback["correct_guess"],
+                   frozenset(feedback["matching_colors"]),
+                   feedback["continent_match"])
+            groups[key] = groups.get(key, 0) + 1
+
+        worst_case = max(groups.values())
+        is_possible = guess in possible_countries
+
+        if (best_worst_case is None or worst_case < best_worst_case
+                or (worst_case == best_worst_case and is_possible
+                    and not best_is_possible)):
+            best_name, best_worst_case, best_is_possible = (
+                guess["country"], worst_case, is_possible)
+
+    return best_name, best_worst_case
+
+
+
 
 def guess_count(previous_guesses, max_guesses=10):
     """

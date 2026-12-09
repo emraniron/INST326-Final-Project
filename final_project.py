@@ -295,7 +295,7 @@ def calculate_rankings(game_results, player_records):
     for game in game_results:
         name = game["player"]
         multiplier = 2 if game["difficulty"] == "hard" else 1
-        score = (100 - game["attempts"] * 10) * multiplier if game["won"] else 0
+        score = (110 - game["attempts"] * 10) * multiplier if game["won"] else 0
         if name not in player_records:
             player_records[name] = {"total_score": 0, "best_score": 0, 
                                     "games_played": 0}

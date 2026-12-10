@@ -121,7 +121,7 @@ def fits_clue(country, clue):
             and clue["continent_match"] == same_continent)
 
 
-def suggest_best_guess(possible_countries, country_database):
+def suggest_best_guess(possible_countries, country_database, previous_guesses):
     """
     Pick the guess that is guaranteed to narrow the possible countries
     down the most, no matter which of them is the real answer.
@@ -162,6 +162,8 @@ def suggest_best_guess(possible_countries, country_database):
     best_name, best_worst_case, best_is_possible = None, None, False
 
     for guess in country_database:
+        if guess ["country"].lower() in previous_guesses :
+            continue
         groups = {}
         for answer in possible_countries:
             feedback = process_guess(guess, answer)
@@ -179,6 +181,8 @@ def suggest_best_guess(possible_countries, country_database):
             best_name, best_worst_case, best_is_possible = (
                 guess["country"], worst_case, is_possible)
 
+    if best_name is None:
+        return None, 0
     return best_name, best_worst_case
 
 
@@ -640,7 +644,7 @@ def main():
             count_info = guess_count(previous_guesses)
             feedback = process_guess(guessed_country_info,country_to_guess_info)
             gameboard.add_feedback(feedback)
-            possible_countries = eliminate_countries(country_database,
+            possible_countries = eliminate_countries(difficulty_database,
                                 gameboard.get_previous_feedback())
             
             

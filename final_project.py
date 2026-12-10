@@ -644,7 +644,7 @@ def main():
             count_info = guess_count(previous_guesses)
             feedback = process_guess(guessed_country_info,country_to_guess_info)
             gameboard.add_feedback(feedback)
-            possible_countries = eliminate_countries(difficulty_database,
+            possible_countries = eliminate_countries(difficulty_countries,
                                 gameboard.get_previous_feedback())
             
             

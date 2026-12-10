@@ -651,11 +651,18 @@ def main():
                     print(
                         f"You Lose. The answer was {country_to_guess}")
                     break
-                elif (count_info["guesses_remaining"] <= 5 
+                elif (difficulty == "easy"
+                      and count_info["guesses_remaining"] <= 5 
                       and len(possible_countries) <= 7):
                     
                     print(f"Possible countries are {', '.join(
                     country["country"] for country in possible_countries)} ")
+                    print()
+                    suggestion, worst_case = suggest_best_guess(
+                        possible_countries, country_database,
+                        previous_guesses)
+                    print(f"Hint: try {suggestion}. It narrows the list to "
+                          f"{worst_case} or fewer.")
                     print()
                 else:
                     continue
@@ -670,7 +677,6 @@ def main():
                         )
                 print()
                 break
-                
         game_result = make_game_result(player,difficulty,count_info,feedback)
         
         game_results.append(game_result)

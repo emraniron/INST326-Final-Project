@@ -150,6 +150,8 @@ def suggest_best_guess(possible_countries, country_database, previous_guesses):
         possible_countries (list): country dictionaries that could still
             be the answer, as returned by eliminate_countries.
         country_database (list): every country the player may guess.
+        previous_guesses (list): lowercase names the player has already
+            guessed, as kept by validate_guess. These are never suggested.
 
     Returns:
         tuple: (the suggested country's name, the most countries that

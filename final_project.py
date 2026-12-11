@@ -63,32 +63,13 @@ def suggest_country_matches(guess, country_database):
 
 def eliminate_countries(possible_countries, previous_feedback):
     """
-    Narrow down the countries that could still be the answer, using the
-    feedback from every earlier guess.
+    Countries that still fit every clue will be kept so far.
 
     Primary author: Nurullokh Mullajonov
     Techniques demonstrated: comprehensions or generator expressions
 
-    Sequence:
-        Go through each possible country, test it against every clue, and
-        return only the countries that pass all of them.
-
-    Conditional:
-        A country is removed if it is a country already guessed, if its
-        flag lacks a color the feedback said was shared, if its flag has a
-        color the feedback ruled out, or if it is on the wrong side of the
-        continent clue.
-
-    Args:
-        possible_countries (list): country dictionaries from
-            flag_game_countries.json that could still be the answer.
-        previous_feedback (list): one dictionary per earlier guess with
-            "guess" (the guessed country's dictionary), "matching_colors"
-            (list of the guessed flag's colors that are in the answer's
-            flag), and "continent_match" (True if the continents match).
-
-    Returns:
-        list: the countries that agree with every clue so far.
+    Process_guess gives us each clue. And a country will only be kept 
+    in the list if fits_clue syas it agrees with all of them.
     """
     return [
         country for country in possible_countries
@@ -98,16 +79,13 @@ def eliminate_countries(possible_countries, previous_feedback):
 
 def fits_clue(country, clue):
     """
-    Check whether one country could be the answer given one clue.
+    A check for if one country could still the answer after given one clue. 
 
     Primary author: Nurullokh Mullajonov
 
-    Args:
-        country (dict): the country being tested.
-        clue (dict): feedback from one guess, as made by process_guess.
-
-    Returns:
-        bool: True if the country agrees with the clue.
+    If a country was already guessed, missing a color the clue said matched,
+    has a color the cule ruled out, or is on the wrong side of the continent 
+    clue they get ruled out.
     """
     guessed = clue["guess"]
     country_colors = set(country["colors"])
@@ -123,40 +101,19 @@ def fits_clue(country, clue):
 
 def suggest_best_guess(possible_countries, country_database, previous_guesses):
     """
-    Pick the guess that is guaranteed to narrow the possible countries
-    down the most, no matter which of them is the real answer.
+    suggest a guess that can narrow down the possible countries the most.
 
     Primary author: Nurullokh Mullajonov
     Techniques demonstrated: sequence unpacking
 
-    Sequence:
-        For every country the player could guess, pretend each possible
-        country is the answer and work out the feedback that guess would
-        get. Possible answers that would give the same feedback can't be
-        told apart by that guess, so they form one group. The largest group
-        is how many countries could still be left in the worst case. The
-        guess with the smallest worst case wins.
-
-    Iteration:
-        Loop through every candidate guess, and for each one loop through
-        every possible answer to group the answers by feedback.
-
-    Conditional:
-        Keep a new guess only if its worst case is smaller than the best so
-        far, or equal to it while the guess itself could be the answer
-        (so the suggestion might win outright).
-
-    Args:
-        possible_countries (list): country dictionaries that could still
-            be the answer, as returned by eliminate_countries.
-        country_database (list): every country the player may guess.
-        previous_guesses (list): lowercase names the player has already
-            guessed, as kept by validate_guess. These are never suggested.
-
-    Returns:
-        tuple: (the suggested country's name, the most countries that
-            could be left after guessing it), or (None, 0) if no countries
-            are possible.
+    
+    For every country the player didnt guess, pretend each possible
+    country is the answer then group the answers that would get the same
+    feedback. The biggest group is how many could be left in the worst
+    case, so the guess with the smallest worst case wins. On a tie, a
+    guess that could be itself would be a more perferred answer. Returns the
+    country's name and that worst case, or (None, 0) if there's nothing
+    to suggest.
     """
     if not possible_countries:
         return None, 0

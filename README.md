@@ -11,13 +11,20 @@
 | --- | --- | --- |
 | `validate_guess` | Emran Sayed | `with` statements, `json.load()` |
 | `suggest_country_matches` | Emran Sayed | |
-| `calculate_rankings` | Yuhui Tong | Conditional expressions, key function with `list.sort()` |
-| `eliminate_countries` | Nurullokh Mullajonov | Comprehensions/generator |
+| `eliminate_countries` | Nurullokh Mullajonov | Comprehensions, generator expressions |
+| `fits_clue` | Nurullokh Mullajonov | |
 | `suggest_best_guess` | Nurullokh Mullajonov | Sequence unpacking |
-| `guess_count` | Ugonna Udoji | |
+| `guess_count` | Ugonna Udoji | For loops, dictionary return values |
 | `process_guess` | Oluwaseyitan Fashina | Set operations |
-| `main` | Oluwaseyitan Fashina| |
+| `make_game_result` | Oluwaseyitan Fashina | |
+| `calculate_rankings` | Yuhui Tong | Conditional expressions, key function with `list.sort()` |
+| `GameBoard.__init__` | Oluwaseyitan Fashina | |
+| `GameBoard.add_feedback` | Oluwaseyitan Fashina | |
+| `GameBoard.get_previous_feedback` | Oluwaseyitan Fashina | |
+| `GameBoard.row__maker` | Oluwaseyitan Fashina | |
 | `GameBoard.display_feedback` | Oluwaseyitan Fashina | Concatenating Pandas DataFrames |
+| `GameBoard.display_leaderboard` | Oluwaseyitan Fashina | |
+| `main` | Oluwaseyitan Fashina | |
 
 
 ## How to play

@@ -14,7 +14,7 @@
 | `eliminate_countries` | Nurullokh Mullajonov | Comprehensions, generator expressions |
 | `fits_clue` | Nurullokh Mullajonov | |
 | `suggest_best_guess` | Nurullokh Mullajonov | Sequence unpacking |
-| `guess_count` | Ugonna Udoji | For loops, dictionary return values |
+| `guess_count` | Ugonna Udoji | |
 | `process_guess` | Oluwaseyitan Fashina | Set operations |
 | `make_game_result` | Oluwaseyitan Fashina | |
 | `calculate_rankings` | Yuhui Tong | Conditional expressions, key function with `list.sort()` |

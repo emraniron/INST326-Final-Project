@@ -618,7 +618,8 @@ def main():
         country_to_guess_info = random.choice(difficulty_countries)
         country_to_guess = country_to_guess_info["country"]
         
-        print(f"Testing purpose: Answer is {country_to_guess}")
+        # commented out for demo, only uncommet for testing purposes
+        # print(f"Testing purpose: Answer is {country_to_guess}")
         
         gameboard = GameBoard()
         previous_guesses = []

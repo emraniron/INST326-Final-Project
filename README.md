@@ -16,7 +16,7 @@
 | `suggest_best_guess` | Nurullokh Mullajonov | Sequence unpacking |
 | `guess_count` | Ugonna Udoji | |
 | `process_guess` | Oluwaseyitan Fashina | Set operations |
-| `main` | Oluwaseyitan Fashina, Yuhui Tong | |
+| `main` | Oluwaseyitan Fashina| |
 | `GameBoard.display_feedback` | Oluwaseyitan Fashina | Concatenating Pandas DataFrames |
 
 
